@@ -24,7 +24,7 @@ jobs:
 
       - name: Extract project ZIP
         run: |
-          unzip -q BTCSignalAssistant-V7.3-source.zip -d source
+          unzip -q BTCSignalAssistant-V7.5-auto-watch-settlement-notifications-source.zip -d source
           test -f source/settings.gradle.kts
           test -f source/app/build.gradle.kts
 
