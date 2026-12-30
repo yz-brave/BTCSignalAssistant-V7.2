@@ -1,5 +1,4 @@
-
-name: Build BTC Signal Assistant V7 APK
+name: Build BTC Signal Assistant V8.2 APK
 
 on:
   push:
@@ -13,33 +12,24 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
+      - name: Checkout source archive
         uses: actions/checkout@v4
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Extract project ZIP
-        run: |
-          unzip -q BTCSignalAssistant-V10_5-verify.zip -d source
-          test -f source/settings.gradle.kts
-          test -f source/app/build.gradle.kts
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Build APK
-        working-directory: source
+      - name: Extract newest source archive
+        run: unzip -oq "$(ls BTC*.zip | sort -V | tail -n 1)" -d .
+      - name: Build debug APK
         run: gradle assembleDebug
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BTCSignalAssistant-V7-debug-apk
-          path: source/app/build/outputs/apk/debug/*.apk
+          name: BTCSignalAssistant-V8.2-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
