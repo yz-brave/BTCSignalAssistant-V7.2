@@ -1,4 +1,4 @@
-name: Build BTC Signal Assistant V15.4 APK
+name: Build BTC Signal Assistant V8.2 APK
 
 on:
   push:
@@ -23,15 +23,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Extract V15.4 source archive
-        run: unzip -oq BTCSignalAssistant-V15.4-source.zip -d .
+      - name: Extract newest source archive
+        run: unzip -oq "$(ls BTC*.zip | sort -V | tail -n 1)" -d .
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Verify APK output
-        run: test -s app/build/outputs/apk/debug/app-debug.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BTCSignalAssistant-V15.4-debug-apk
+          name: BTCSignalAssistant-V8.2-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
