@@ -1,4 +1,4 @@
-name: Build BTC Signal Assistant V16.2 APK
+name: Build BTC Signal Assistant APK
 
 on:
   push:
@@ -8,87 +8,30 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: build-v16.2-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
     steps:
-      - name: Checkout repository
+      - name: Checkout source archive
         uses: actions/checkout@v4
-
-      - name: Verify source archive exists
-        shell: bash
-        run: |
-          set -euo pipefail
-          ARCHIVE="BTCSignalAssistant-V16.2-history-source.zip"
-          if [[ ! -s "$ARCHIVE" ]]; then
-            echo "ERROR: $ARCHIVE was not found in the repository root, or is empty."
-            echo "Files in repository root:"
-            ls -la
-            exit 1
-          fi
-          unzip -t "$ARCHIVE"
-
-      - name: Set up Java 17
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Set up Gradle 8.9
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Extract V16.2 source archive
-        shell: bash
-        run: |
-          set -euo pipefail
-          unzip -oq BTCSignalAssistant-V16.2-history-source.zip -d . \
-            -x '.github/*' '.github/**'
-          test -f settings.gradle.kts
-          test -f build.gradle.kts
-          test -f app/build.gradle.kts
-          test -f app/src/main/AndroidManifest.xml
-          echo "Source archive extracted and project files verified."
-
-      - name: Show build environment
-        run: |
-          java -version
-          gradle --version
-
+      - name: Extract newest source archive
+        run: unzip -oq "$(ls BTC*.zip | sort -V | tail -n 1)" -d .
+      - name: Read version
+        run: echo "VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)" >> "$GITHUB_ENV"
       - name: Build debug APK
-        shell: bash
-        run: gradle --no-daemon --stacktrace --warning-mode all assembleDebug
-
-      - name: Verify APK output
-        shell: bash
-        run: |
-          set -euo pipefail
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          ls -lh "$APK"
-
+        run: gradle assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BTCSignalAssistant-V16.2-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: BTCSignalAssistant-V${{ env.VERSION }}-apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload build diagnostics on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: BTCSignalAssistant-V16.2-build-diagnostics
-          path: |
-            app/build/reports/**
-            app/build/outputs/logs/**
-            **/build/reports/**
-          if-no-files-found: ignore
-          retention-days: 7
