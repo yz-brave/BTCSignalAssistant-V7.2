@@ -1,4 +1,4 @@
-name: Build BTC Signal Assistant V8.2 APK
+name: Build BTC Signal Assistant APK
 
 on:
   push:
@@ -25,11 +25,13 @@ jobs:
           gradle-version: '8.9'
       - name: Extract newest source archive
         run: unzip -oq "$(ls BTC*.zip | sort -V | tail -n 1)" -d .
+      - name: Read version
+        run: echo "VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)" >> "$GITHUB_ENV"
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BTCSignalAssistant-V8.2-debug-apk
+          name: BTCSignalAssistant-V${{ env.VERSION }}-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
